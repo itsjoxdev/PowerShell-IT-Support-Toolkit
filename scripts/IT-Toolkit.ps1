@@ -45,7 +45,10 @@ function Invoke-ToolkitScript {
         [string]$RelativePath,
         
         [Parameter(Mandatory)]
-        [string]$ActionName
+        [string]$ActionName,
+
+        [Parameter()]
+        [string[]]$ScriptArguments
     )
     
     $scriptPath = Join-Path $ScriptsRoot $RelativePath
@@ -78,7 +81,11 @@ function Invoke-ToolkitScript {
         $psExe = Join-Path $PSHOME $exeName
         
         $global:LASTEXITCODE = 0
-        & $psExe -NoProfile -File $scriptPath
+        if ($ScriptArguments) {
+            & $psExe -NoProfile -File $scriptPath @ScriptArguments
+        } else {
+            & $psExe -NoProfile -File $scriptPath
+        }
         
         $exitCode = $global:LASTEXITCODE
         if ($exitCode -ne 0) {
@@ -124,7 +131,13 @@ while ($true) {
             switch ($sub) {
                 '1' { Invoke-ToolkitScript -RelativePath "eventlogs\Get-SystemErrors.ps1" -ActionName "Event Logs: System Errors" }
                 '2' { Invoke-ToolkitScript -RelativePath "eventlogs\Get-BootEvents.ps1" -ActionName "Event Logs: Boot Events" }
-                '3' { Invoke-ToolkitScript -RelativePath "eventlogs\Export-EventLogs.ps1" -ActionName "Event Logs: Export Logs" }
+                '3' { 
+                    $logName = Read-Host "Enter Log Name to export (e.g., System, Application) [Default: System]"
+                    if ([string]::IsNullOrWhiteSpace($logName)) {
+                        $logName = "System"
+                    }
+                    Invoke-ToolkitScript -RelativePath "eventlogs\Export-EventLogs.ps1" -ActionName "Event Logs: Export Logs" -ScriptArguments @("-LogName", $logName)
+                }
                 '4' { }
                 default {
                     if (Get-Command "Write-WarningMessage" -ErrorAction SilentlyContinue) {

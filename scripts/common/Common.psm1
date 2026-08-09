@@ -199,12 +199,15 @@ function Show-SystemReport {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory)]
-        [PSCustomObject]$InputObject
+        [PSCustomObject]$InputObject,
+        
+        [Parameter()]
+        [string]$Title = "SYSTEM INFORMATION"
     )
 
     Show-ToolkitHeader
     Write-Host ""
-    Write-Host "SYSTEM INFORMATION" -ForegroundColor Cyan
+    Write-Host $Title -ForegroundColor Cyan
     Write-Host ""
 
     $properties = $InputObject.PSObject.Properties
