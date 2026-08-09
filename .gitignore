@@ -1,2 +1,6 @@
 /output/
 /logs/
+/build/
+/release/
+/src/obj/
+/src/bin/
