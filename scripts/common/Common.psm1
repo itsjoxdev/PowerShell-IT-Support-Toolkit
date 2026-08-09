@@ -43,8 +43,7 @@ function Show-Banner {
     [CmdletBinding()]
     param (
         [Parameter()]
-        [string]$ScriptName = $MyInvocation.PSCommandPath | Split-Path -Leaf,
-
+        [string]$ScriptName = $($MyInvocation.PSCommandPath | Split-Path -Leaf),
         [Parameter()]
         [string]$Version = "1.0.0"
     )
@@ -329,17 +328,18 @@ function Export-ToolkitReport {
 # Module Exports
 # -----------------------------------------------------------------------------
 
-Export-ModuleMember -Function `
-    Get-ToolkitTimestamp, `
-    Show-Banner, `
-    Write-Info, `
-    Write-Success, `
-    Write-WarningMessage, `
-    Write-ErrorMessage, `
-    Write-Section, `
-    Write-KeyValue, `
-    Show-ToolkitHeader, `
-    Show-SystemReport, `
-    Test-Administrator, `
-    Initialize-OutputDirectory, `
-    Export-ToolkitReport
+Export-ModuleMember -Function @(
+    'Get-ToolkitTimestamp',
+    'Show-Banner',
+    'Write-Info',
+    'Write-Success',
+    'Write-WarningMessage',
+    'Write-ErrorMessage',
+    'Write-Section',
+    'Write-KeyValue',
+    'Show-ToolkitHeader',
+    'Show-SystemReport',
+    'Test-Administrator',
+    'Initialize-OutputDirectory',
+    'Export-ToolkitReport'
+)
