@@ -53,7 +53,6 @@ try {
     Show-Banner -ScriptName $MyInvocation.MyCommand.Name
 
     Write-Info "Querying boot and shutdown diagnostic events over the past $Days day(s)..."
-    Write-Section "Data Collection"
 
     # ---------------------------------------------------------
     # Data Collection
@@ -199,31 +198,32 @@ try {
                 'ShutdownPerformance' { $perf++ }
             }
         }
-        Write-Success "Retrieved $($results.Count) event(s) ($boot Boot, $shut Shutdown, $unexp Unexpected, $perf Performance)."
+        Write-Success "Retrieved $($results.Count) event(s)."
 
         # ---------------------------------------------------------
-        # Display System Report
+        # Display Summary
         # ---------------------------------------------------------
-        #region Display System Report
-        foreach ($res in $results) {
-            Show-SystemReport `
-                -Title "SYSTEM BOOT/SHUTDOWN EVENT: $($res.ProviderName) [$($res.Id)]" `
-                -InputObject $res
-        }
-        #endregion
+        Write-Host ""
+        Write-KeyValue -Key "Boot Events" -Value $boot -PadLength 18
+        Write-KeyValue -Key "Shutdown Events" -Value $shut -PadLength 18
+        Write-KeyValue -Key "Unexpected" -Value $unexp -PadLength 18
+        Write-KeyValue -Key "Performance" -Value $perf -PadLength 18
+        Write-Host ""
 
         # ---------------------------------------------------------
         # Export Report
         # ---------------------------------------------------------
-        #region Export Report
-        if (-not [string]::IsNullOrWhiteSpace($ExportPath)) {
-            Export-ToolkitReport `
-                -InputObject $results `
-                -OutputPath $ExportPath `
-                -Format JSON | Out-Null
-            Write-Info "Report exported successfully: $ExportPath"
+        if ([string]::IsNullOrWhiteSpace($ExportPath)) {
+            $ExportPath = Get-ToolkitReportPath -ReportName "BootEvents"
         }
-        #endregion
+
+        Export-ToolkitReport `
+            -InputObject $results `
+            -OutputPath $ExportPath `
+            -Format JSON | Out-Null
+            
+        Write-Info "Report:"
+        Write-Host $ExportPath -ForegroundColor DarkGray
     }
 
 }

@@ -26,9 +26,12 @@ function Get-ToolkitTimestamp {
     Returns the current timestamp formatted as yyyy-MM-dd HH:mm:ss.
     #>
     [CmdletBinding()]
-    param()
+    param(
+        [Parameter()]
+        [string]$Format = "yyyy-MM-dd HH:mm:ss"
+    )
 
-    return (Get-Date -Format "yyyy-MM-dd HH:mm:ss")
+    return (Get-Date -Format $Format)
 }
 
 # -----------------------------------------------------------------------------
@@ -277,6 +280,22 @@ function Initialize-OutputDirectory {
     return $resolvedPath.Path
 }
 
+function Get-ToolkitReportPath {
+    <#
+    .SYNOPSIS
+    Gets a standard path for a generated report.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$ReportName
+    )
+    
+    $outDir = Initialize-OutputDirectory -Path (Join-Path $PSScriptRoot "..\..\output\reports")
+    $ts = Get-ToolkitTimestamp -Format "yyyy-MM-dd-HHmmss"
+    return Join-Path $outDir "$ReportName-$ts.json"
+}
+
 function Export-ToolkitReport {
     <#
     .SYNOPSIS
@@ -344,5 +363,6 @@ Export-ModuleMember -Function @(
     'Show-SystemReport',
     'Test-Administrator',
     'Initialize-OutputDirectory',
+    'Get-ToolkitReportPath',
     'Export-ToolkitReport'
 )

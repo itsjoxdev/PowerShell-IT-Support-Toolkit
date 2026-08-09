@@ -42,7 +42,7 @@ function Write-ToolkitLog {
         [string]$Level = 'INFO',
 
         [Parameter()]
-        [string]$LogPath = (Join-Path $PSScriptRoot "..\..\logs\toolkit.log")
+        [string]$LogPath = (Join-Path $PSScriptRoot "..\..\output\logs\toolkit.log")
     )
 
     try {

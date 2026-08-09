@@ -57,8 +57,6 @@ try {
         Write-Info "Flushing DNS Cache prior to diagnostics..."
         Clear-DnsClientCache -ErrorAction SilentlyContinue
     }
-    
-    Write-Section "Action Execution"
 
     # ---------------------------------------------------------
     # Action Execution & Data Collection
@@ -202,28 +200,36 @@ try {
     Write-Success "Diagnostics completed."
 
     # ---------------------------------------------------------
-    # Display System Report
+    # Display Summary
     # ---------------------------------------------------------
-    #region Display System Report
-    foreach ($res in $results) {
-        Show-SystemReport `
-            -Title "DIAGNOSTIC: $($res.DiagnosticStep)" `
-            -InputObject $res
+    Write-Host ""
+    $passCount = 0; $failCount = 0; $warnCount = 0
+    foreach ($r in $results) {
+        if ($r.Status -eq 'Pass') { $passCount++ }
+        elseif ($r.Status -eq 'Fail') { $failCount++ }
+        elseif ($r.Status -eq 'Warning') { $warnCount++ }
     }
-    #endregion
+
+    Write-KeyValue -Key "Steps Run" -Value $results.Count -PadLength 16
+    Write-KeyValue -Key "Passed" -Value $passCount -PadLength 16
+    Write-KeyValue -Key "Failed" -Value $failCount -PadLength 16
+    Write-KeyValue -Key "Warnings" -Value $warnCount -PadLength 16
+    Write-Host ""
 
     # ---------------------------------------------------------
     # Export Report
     # ---------------------------------------------------------
-    #region Export Report
-    if (-not [string]::IsNullOrWhiteSpace($ExportPath)) {
-        Export-ToolkitReport `
-            -InputObject $results `
-            -OutputPath $ExportPath `
-            -Format JSON | Out-Null
-        Write-Info "Report exported successfully: $ExportPath"
+    if ([string]::IsNullOrWhiteSpace($ExportPath)) {
+        $ExportPath = Get-ToolkitReportPath -ReportName "NetworkDiagnostics"
     }
-    #endregion
+
+    Export-ToolkitReport `
+        -InputObject $results `
+        -OutputPath $ExportPath `
+        -Format JSON | Out-Null
+        
+    Write-Info "Report:"
+    Write-Host $ExportPath -ForegroundColor DarkGray
 }
 catch {
     Write-ErrorMessage ("[{0}] {1}" -f $_.Exception.GetType().Name, $_.Exception.Message)

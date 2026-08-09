@@ -71,7 +71,6 @@ try {
     Show-Banner -ScriptName $MyInvocation.MyCommand.Name
 
     Write-Info "Querying '$LogName' event log..."
-    Write-Section "Action Execution"
 
     # ---------------------------------------------------------
     # Validation & Action Execution
@@ -175,29 +174,41 @@ try {
     }
 
     # ---------------------------------------------------------
-    # Display System Report
+    # Display Summary
     # ---------------------------------------------------------
-    #region Display System Report
-    foreach ($res in $results) {
-        Show-SystemReport `
-            -Title "EVENT: $($res.ProviderName) [$($res.Id)]" `
-            -InputObject $res
+    Write-Host ""
+    $critCount = 0; $errCount = 0; $warnCount = 0; $infoCount = 0
+    foreach ($r in $results) {
+        if ($r.Level -eq 'Critical') { $critCount++ }
+        elseif ($r.Level -eq 'Error') { $errCount++ }
+        elseif ($r.Level -eq 'Warning') { $warnCount++ }
+        elseif ($r.Level -eq 'Information') { $infoCount++ }
     }
-    #endregion
+
+    Write-KeyValue -Key "Log Name" -Value $LogName -PadLength 18
+    Write-KeyValue -Key "Events Found" -Value $results.Count -PadLength 18
+    Write-KeyValue -Key "Critical" -Value $critCount -PadLength 18
+    Write-KeyValue -Key "Error" -Value $errCount -PadLength 18
+    Write-KeyValue -Key "Warning" -Value $warnCount -PadLength 18
+    Write-KeyValue -Key "Information" -Value $infoCount -PadLength 18
+    Write-Host ""
 
     # ---------------------------------------------------------
     # Export Report
     # ---------------------------------------------------------
-    #region Export Report
-    if (-not [string]::IsNullOrWhiteSpace($ExportPath)) {
-        Export-ToolkitReport `
-            -InputObject $results `
-            -OutputPath $ExportPath `
-            -Format JSON | Out-Null
-        Write-Info "Report exported successfully: $ExportPath"
+    if ([string]::IsNullOrWhiteSpace($ExportPath)) {
+        $outDir = Initialize-OutputDirectory -Path (Join-Path $PSScriptRoot "..\..\output\exports")
+        $ts = Get-ToolkitTimestamp -Format "yyyy-MM-dd-HHmmss"
+        $ExportPath = Join-Path $outDir "EventLogs-$LogName-$ts.json"
     }
-    #endregion
 
+    Export-ToolkitReport `
+        -InputObject $results `
+        -OutputPath $ExportPath `
+        -Format JSON | Out-Null
+        
+    Write-Info "Exported to:"
+    Write-Host $ExportPath -ForegroundColor DarkGray
 }
 catch {
     Write-ErrorMessage ("[{0}] {1}" -f $_.Exception.GetType().Name, $_.Exception.Message)

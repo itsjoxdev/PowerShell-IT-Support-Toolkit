@@ -1,0 +1,177 @@
+﻿[
+    {
+        "Id":  25384,
+        "Name":  "brave",
+        "CPU":  4025.5,
+        "MemoryMB":  180.41,
+        "Description":  "Brave Browser"
+    },
+    {
+        "Id":  14272,
+        "Name":  "Antigravity IDE",
+        "CPU":  3162.56,
+        "MemoryMB":  1058.79,
+        "Description":  "Antigravity IDE"
+    },
+    {
+        "Id":  25216,
+        "Name":  "brave",
+        "CPU":  1709.28,
+        "MemoryMB":  224.69,
+        "Description":  "Brave Browser"
+    },
+    {
+        "Id":  11868,
+        "Name":  "explorer",
+        "CPU":  1569.91,
+        "MemoryMB":  265.37,
+        "Description":  "Windows Explorer"
+    },
+    {
+        "Id":  4344,
+        "Name":  "brave",
+        "CPU":  1236.64,
+        "MemoryMB":  736.58,
+        "Description":  "Brave Browser"
+    },
+    {
+        "Id":  28504,
+        "Name":  "Antigravity IDE",
+        "CPU":  1072.02,
+        "MemoryMB":  254.9,
+        "Description":  "Antigravity IDE"
+    },
+    {
+        "Id":  19100,
+        "Name":  "PhoneExperienceHost",
+        "CPU":  1063.12,
+        "MemoryMB":  126.14,
+        "Description":  "Microsoft Phone Link"
+    },
+    {
+        "Id":  7064,
+        "Name":  "msedgewebview2",
+        "CPU":  834.83,
+        "MemoryMB":  4.04,
+        "Description":  "Microsoft Edge WebView2"
+    },
+    {
+        "Id":  13116,
+        "Name":  "CrossDeviceService",
+        "CPU":  765.14,
+        "MemoryMB":  77.64,
+        "Description":  "Microsoft Cross Device Service"
+    },
+    {
+        "Id":  5532,
+        "Name":  "promecefpluginhost",
+        "CPU":  652.22,
+        "MemoryMB":  33.97,
+        "Description":  "Prome CEF SubProcess"
+    },
+    {
+        "Id":  25560,
+        "Name":  "brave",
+        "CPU":  649.75,
+        "MemoryMB":  47.9,
+        "Description":  "Brave Browser"
+    },
+    {
+        "Id":  12228,
+        "Name":  "msedgewebview2",
+        "CPU":  515.77,
+        "MemoryMB":  52.19,
+        "Description":  "Microsoft Edge WebView2"
+    },
+    {
+        "Id":  33700,
+        "Name":  "Antigravity IDE",
+        "CPU":  482.5,
+        "MemoryMB":  243.22,
+        "Description":  "Antigravity IDE"
+    },
+    {
+        "Id":  12548,
+        "Name":  "WhatsApp.Root",
+        "CPU":  466.2,
+        "MemoryMB":  197.22,
+        "Description":  "WhatsApp.Root"
+    },
+    {
+        "Id":  27548,
+        "Name":  "wpscloudsvr",
+        "CPU":  457.08,
+        "MemoryMB":  6.23,
+        "Description":  "WPS Office service program for service such as login and Cloud storage"
+    },
+    {
+        "Id":  21764,
+        "Name":  "uihost",
+        "CPU":  407.28,
+        "MemoryMB":  21.84,
+        "Description":  "McAfee WebAdvisor(user level process)"
+    },
+    {
+        "Id":  8828,
+        "Name":  "msedgewebview2",
+        "CPU":  367.2,
+        "MemoryMB":  14.92,
+        "Description":  "Microsoft Edge WebView2"
+    },
+    {
+        "Id":  11844,
+        "Name":  "language_server_windows_x64",
+        "CPU":  233.22,
+        "MemoryMB":  271.58,
+        "Description":  null
+    },
+    {
+        "Id":  11108,
+        "Name":  "ipf_helper",
+        "CPU":  218.22,
+        "MemoryMB":  4.45,
+        "Description":  "Intel(R) Innovation Platform Framework Utility Application"
+    },
+    {
+        "Id":  33196,
+        "Name":  "Antigravity IDE",
+        "CPU":  204.73,
+        "MemoryMB":  200.69,
+        "Description":  "Antigravity IDE"
+    },
+    {
+        "Id":  18256,
+        "Name":  "asus_framework",
+        "CPU":  179.84,
+        "MemoryMB":  16.63,
+        "Description":  null
+    },
+    {
+        "Id":  16988,
+        "Name":  "ctfmon",
+        "CPU":  164.09,
+        "MemoryMB":  19.96,
+        "Description":  null
+    },
+    {
+        "Id":  15348,
+        "Name":  "nvcontainer",
+        "CPU":  153.47,
+        "MemoryMB":  28.58,
+        "Description":  ""
+    },
+    {
+        "Id":  21616,
+        "Name":  "wps",
+        "CPU":  148.69,
+        "MemoryMB":  41.46,
+        "Description":  "WPS Office"
+    },
+    {
+        "Id":  25440,
+        "Name":  "brave",
+        "CPU":  146.61,
+        "MemoryMB":  131.48,
+        "Description":  "Brave Browser"
+    }
+]

@@ -39,7 +39,6 @@ try {
     Show-Banner -ScriptName $MyInvocation.MyCommand.Name
 
     Write-Info "Collecting disk space metrics for local fixed drives..."
-    Write-Section "Action Execution"
 
     # ---------------------------------------------------------
     # Action Execution & Data Collection
@@ -103,28 +102,36 @@ try {
     Write-Success "Disk space collection completed."
 
     # ---------------------------------------------------------
-    # Display System Report
+    # Display Summary
     # ---------------------------------------------------------
-    #region Display System Report
-    foreach ($res in $results) {
-        Show-SystemReport `
-            -Title "DISK SPACE - $($res.Drive)" `
-            -InputObject $res
+    Write-Host ""
+    $hCount = 0; $wCount = 0; $cCount = 0
+    foreach ($r in $results) {
+        if ($r.Status -eq 'Healthy') { $hCount++ }
+        elseif ($r.Status -eq 'Warning') { $wCount++ }
+        elseif ($r.Status -eq 'Critical') { $cCount++ }
     }
-    #endregion
+
+    Write-KeyValue -Key "Drives Checked" -Value $results.Count -PadLength 16
+    Write-KeyValue -Key "Healthy" -Value $hCount -PadLength 16
+    Write-KeyValue -Key "Warning" -Value $wCount -PadLength 16
+    Write-KeyValue -Key "Critical" -Value $cCount -PadLength 16
+    Write-Host ""
 
     # ---------------------------------------------------------
     # Export Report
     # ---------------------------------------------------------
-    #region Export Report
-    if (-not [string]::IsNullOrWhiteSpace($ExportPath)) {
-        Export-ToolkitReport `
-            -InputObject $results `
-            -OutputPath $ExportPath `
-            -Format JSON | Out-Null
-        Write-Info "Report exported successfully: $ExportPath"
+    if ([string]::IsNullOrWhiteSpace($ExportPath)) {
+        $ExportPath = Get-ToolkitReportPath -ReportName "DiskUsage"
     }
-    #endregion
+
+    Export-ToolkitReport `
+        -InputObject $results `
+        -OutputPath $ExportPath `
+        -Format JSON | Out-Null
+        
+    Write-Info "Report:"
+    Write-Host $ExportPath -ForegroundColor DarkGray
 }
 catch {
     Write-ErrorMessage ("[{0}] {1}" -f $_.Exception.GetType().Name, $_.Exception.Message)

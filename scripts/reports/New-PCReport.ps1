@@ -389,38 +389,44 @@ try {
     # ---------------------------------------------------------
     # Export Report
     # ---------------------------------------------------------
-    if (-not [string]::IsNullOrWhiteSpace($ExportPath)) {
-        Write-Section "Export Report"
-        
-        if ($Format -eq 'JSON' -and $ExportPath -notmatch '\.json$') {
-            Write-WarningMessage "ExportFormat is JSON but ExportPath does not end in .json"
-        } elseif ($Format -eq 'CSV' -and $ExportPath -notmatch '\.csv$') {
-            Write-WarningMessage "ExportFormat is CSV but ExportPath does not end in .csv"
-        }
-
-        $exportObject = $pcReport
-        if ($Format -eq 'CSV') {
-            $exportObject = [PSCustomObject]@{
-                CollectedAt    = if ($null -ne $pcReport.Metadata) { $pcReport.Metadata.CollectedAt } else { $null }
-                CollectedBy    = if ($null -ne $pcReport.Metadata) { $pcReport.Metadata.CollectedBy } else { $null }
-                ComputerName   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.ComputerName } else { $null }
-                Manufacturer   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Manufacturer } else { $null }
-                Model          = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Model } else { $null }
-                SystemType     = if ($null -ne $pcReport.Computer) { $pcReport.Computer.SystemType } else { $null }
-                LoggedOnUser   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.LoggedOnUser } else { $null }
-                OSName         = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.ProductName } else { $null }
-                OSVersion      = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.Version } else { $null }
-                UptimeDays     = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.UptimeDays } else { $null }
-                CPUModel       = if ($null -ne $pcReport.CPU -and $pcReport.CPU.Count -gt 0) { $pcReport.CPU[0].Name } else { $null }
-                TotalRAM_GB    = if ($null -ne $pcReport.Memory) { $pcReport.Memory.TotalPhysicalGB } else { $null }
-                TotalDisks     = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.PhysicalDisks) { $pcReport.Storage.PhysicalDisks.Count } else { 0 }
-                TotalVolumes   = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.LogicalVolumes) { $pcReport.Storage.LogicalVolumes.Count } else { 0 }
-            }
-        }
-        
-        Export-ToolkitReport -InputObject $exportObject -OutputPath $ExportPath -Format $Format | Out-Null
-        Write-Info "PC Report exported successfully: $ExportPath"
+    if ([string]::IsNullOrWhiteSpace($ExportPath)) {
+        $outDir = Initialize-OutputDirectory -Path (Join-Path $PSScriptRoot "..\..\output\reports")
+        $ts = Get-ToolkitTimestamp -Format "yyyy-MM-dd-HHmmss"
+        $ext = if ($Format -eq 'CSV') { "csv" } else { "json" }
+        $ExportPath = Join-Path $outDir "PCReport-$ts.$ext"
     }
+    
+    Write-Section "Export Report"
+    
+    if ($Format -eq 'JSON' -and $ExportPath -notmatch '\.json$') {
+        Write-WarningMessage "ExportFormat is JSON but ExportPath does not end in .json"
+    } elseif ($Format -eq 'CSV' -and $ExportPath -notmatch '\.csv$') {
+        Write-WarningMessage "ExportFormat is CSV but ExportPath does not end in .csv"
+    }
+
+    $exportObject = $pcReport
+    if ($Format -eq 'CSV') {
+        $exportObject = [PSCustomObject]@{
+            CollectedAt    = if ($null -ne $pcReport.Metadata) { $pcReport.Metadata.CollectedAt } else { $null }
+            CollectedBy    = if ($null -ne $pcReport.Metadata) { $pcReport.Metadata.CollectedBy } else { $null }
+            ComputerName   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.ComputerName } else { $null }
+            Manufacturer   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Manufacturer } else { $null }
+            Model          = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Model } else { $null }
+            SystemType     = if ($null -ne $pcReport.Computer) { $pcReport.Computer.SystemType } else { $null }
+            LoggedOnUser   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.LoggedOnUser } else { $null }
+            OSName         = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.ProductName } else { $null }
+            OSVersion      = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.Version } else { $null }
+            UptimeDays     = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.UptimeDays } else { $null }
+            CPUModel       = if ($null -ne $pcReport.CPU -and $pcReport.CPU.Count -gt 0) { $pcReport.CPU[0].Name } else { $null }
+            TotalRAM_GB    = if ($null -ne $pcReport.Memory) { $pcReport.Memory.TotalPhysicalGB } else { $null }
+            TotalDisks     = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.PhysicalDisks) { $pcReport.Storage.PhysicalDisks.Count } else { 0 }
+            TotalVolumes   = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.LogicalVolumes) { $pcReport.Storage.LogicalVolumes.Count } else { 0 }
+        }
+    }
+    
+    Export-ToolkitReport -InputObject $exportObject -OutputPath $ExportPath -Format $Format | Out-Null
+    Write-Info "Report:"
+    Write-Host $ExportPath -ForegroundColor DarkGray
 
 }
 catch {

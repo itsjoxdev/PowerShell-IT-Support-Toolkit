@@ -58,7 +58,6 @@ try {
     Show-Banner -ScriptName $MyInvocation.MyCommand.Name
 
     Write-Info "Querying '$LogName' for errors over the past $Days day(s)..."
-    Write-Section "Data Collection"
 
     # ---------------------------------------------------------
     # Data Collection
@@ -137,28 +136,34 @@ try {
     }
 
     # ---------------------------------------------------------
-    # Display System Report
+    # Display Summary
     # ---------------------------------------------------------
-    #region Display System Report
-    foreach ($res in $results) {
-        Show-SystemReport `
-            -Title "SYSTEM ERROR: $($res.ProviderName) [$($res.Id)]" `
-            -InputObject $res
+    Write-Host ""
+    $critCount = 0; $errCount = 0
+    foreach ($r in $results) {
+        if ($r.Level -eq 'Critical') { $critCount++ }
+        elseif ($r.Level -eq 'Error') { $errCount++ }
     }
-    #endregion
+
+    Write-KeyValue -Key "Errors Found" -Value $results.Count -PadLength 16
+    Write-KeyValue -Key "Critical" -Value $critCount -PadLength 16
+    Write-KeyValue -Key "Error" -Value $errCount -PadLength 16
+    Write-Host ""
 
     # ---------------------------------------------------------
     # Export Report
     # ---------------------------------------------------------
-    #region Export Report
-    if (-not [string]::IsNullOrWhiteSpace($ExportPath)) {
-        Export-ToolkitReport `
-            -InputObject $results `
-            -OutputPath $ExportPath `
-            -Format JSON | Out-Null
-        Write-Info "Report exported successfully: $ExportPath"
+    if ([string]::IsNullOrWhiteSpace($ExportPath)) {
+        $ExportPath = Get-ToolkitReportPath -ReportName "SystemErrors"
     }
-    #endregion
+
+    Export-ToolkitReport `
+        -InputObject $results `
+        -OutputPath $ExportPath `
+        -Format JSON | Out-Null
+        
+    Write-Info "Report:"
+    Write-Host $ExportPath -ForegroundColor DarkGray
 
 }
 catch {

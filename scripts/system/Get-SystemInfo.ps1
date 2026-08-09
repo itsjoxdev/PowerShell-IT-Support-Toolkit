@@ -39,7 +39,6 @@ try {
     Show-Banner -ScriptName $MyInvocation.MyCommand.Name
 
     Write-Info "Collecting system information..."
-    Write-Section "Hardware"
 
     # ---------------------------------------------------------
     # Hardware Information
@@ -59,7 +58,9 @@ try {
     # ---------------------------------------------------------
     # Operating System
     # ---------------------------------------------------------
-    Write-Section "Operating System"
+    # ---------------------------------------------------------
+    # Operating System
+    # ---------------------------------------------------------
     #region Operating System
     $os = Get-CimInstance -ClassName Win32_OperatingSystem
 
@@ -72,7 +73,9 @@ try {
     # ---------------------------------------------------------
     # Processor
     # ---------------------------------------------------------
-    Write-Section "Processor"
+    # ---------------------------------------------------------
+    # Processor
+    # ---------------------------------------------------------
     #region Processor
     $cpu = Get-CimInstance -ClassName Win32_Processor | Select-Object -First 1
     $CPUName = ($cpu.Name -replace '\s+', ' ').Trim()
@@ -81,7 +84,9 @@ try {
     # ---------------------------------------------------------
     # Memory
     # ---------------------------------------------------------
-    Write-Section "Memory"
+    # ---------------------------------------------------------
+    # Memory
+    # ---------------------------------------------------------
     #region Memory
     $MemoryGB = [math]::Round($compSystem.TotalPhysicalMemory / 1GB, 2)
     #endregion
@@ -89,7 +94,9 @@ try {
     # ---------------------------------------------------------
     # Storage
     # ---------------------------------------------------------
-    Write-Section "Storage"
+    # ---------------------------------------------------------
+    # Storage
+    # ---------------------------------------------------------
     #region Storage
     $SystemDrive = $env:SystemDrive
     
@@ -104,7 +111,9 @@ try {
     # ---------------------------------------------------------
     # Network
     # ---------------------------------------------------------
-    Write-Section "Network"
+    # ---------------------------------------------------------
+    # Network
+    # ---------------------------------------------------------
     #region Network
     $activeAdapter = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.Virtual -eq $false } | Select-Object -First 1
     if (-not $activeAdapter) {
@@ -124,7 +133,9 @@ try {
     # ---------------------------------------------------------
     # Uptime
     # ---------------------------------------------------------
-    Write-Section "Uptime"
+    # ---------------------------------------------------------
+    # Uptime
+    # ---------------------------------------------------------
     #region Uptime
     $lastBoot = $os.LastBootUpTime
     $uptimeSpan = (Get-Date) - $lastBoot
@@ -169,13 +180,17 @@ try {
     # ---------------------------------------------------------
     Show-SystemReport -InputObject $SystemInfo
 
-    if (-not [string]::IsNullOrWhiteSpace($ExportPath)) {
-        Export-ToolkitReport `
-            -InputObject $SystemInfo `
-            -OutputPath $ExportPath `
-            -Format JSON | Out-Null
-        Write-Info "Report exported successfully: $ExportPath"
+    if ([string]::IsNullOrWhiteSpace($ExportPath)) {
+        $ExportPath = Get-ToolkitReportPath -ReportName "SystemInfo"
     }
+
+    Export-ToolkitReport `
+        -InputObject $SystemInfo `
+        -OutputPath $ExportPath `
+        -Format JSON | Out-Null
+        
+    Write-Info "Report:"
+    Write-Host $ExportPath -ForegroundColor DarkGray
 
 }
 catch {

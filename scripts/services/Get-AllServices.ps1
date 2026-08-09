@@ -39,7 +39,6 @@ try {
     Show-Banner -ScriptName $MyInvocation.MyCommand.Name
 
     Write-Info "Collecting services information..."
-    Write-Section "Data Collection"
 
     # ---------------------------------------------------------
     # Data Collection
@@ -96,28 +95,35 @@ try {
     Write-Success "Services information collected successfully."
 
     # ---------------------------------------------------------
-    # Display System Report
+    # Display Summary
     # ---------------------------------------------------------
-    #region Display System Report
-    foreach ($serviceInfo in $serviceList) {
-        Show-SystemReport `
-            -Title "WINDOWS SERVICE" `
-            -InputObject $serviceInfo
+    $runningCount = 0
+    $stoppedCount = 0
+    foreach ($s in $serviceList) {
+        if ($s.Status -eq 'Running') { $runningCount++ }
+        elseif ($s.Status -eq 'Stopped') { $stoppedCount++ }
     }
-    #endregion
+    
+    Write-Host ""
+    Write-KeyValue -Key "Services Scanned" -Value $serviceList.Count -PadLength 16
+    Write-KeyValue -Key "Running" -Value $runningCount -PadLength 16
+    Write-KeyValue -Key "Stopped" -Value $stoppedCount -PadLength 16
+    Write-Host ""
 
     # ---------------------------------------------------------
     # Export Report
     # ---------------------------------------------------------
-    #region Export Report
-    if (-not [string]::IsNullOrWhiteSpace($ExportPath)) {
-        Export-ToolkitReport `
-            -InputObject $serviceList `
-            -OutputPath $ExportPath `
-            -Format JSON | Out-Null
-        Write-Info "Report exported successfully: $ExportPath"
+    if ([string]::IsNullOrWhiteSpace($ExportPath)) {
+        $ExportPath = Get-ToolkitReportPath -ReportName "Services"
     }
-    #endregion
+
+    Export-ToolkitReport `
+        -InputObject $serviceList `
+        -OutputPath $ExportPath `
+        -Format JSON | Out-Null
+        
+    Write-Info "Report:"
+    Write-Host $ExportPath -ForegroundColor DarkGray
 
 }
 catch {
