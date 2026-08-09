@@ -1,0 +1,87 @@
+# PROPRIETARY SOFTWARE LICENSE
+
+**PowerShell IT Support Toolkit**
+Copyright (c) 2026 Youssef S. Elhussainy
+All Rights Reserved.
+
+## 1. Ownership
+
+The **PowerShell IT Support Toolkit**, including its source code, scripts, documentation, configuration files, design, structure, and associated materials (collectively, the "Software"), is the exclusive intellectual property of **Youssef S. Elhussainy**.
+
+All rights not expressly granted by this license are reserved by the copyright holder.
+
+## 2. License Grant
+
+Subject to the terms of this license, the copyright holder may grant limited permission to use the Software for authorized personal, educational, testing, or internal purposes.
+
+This license does not transfer ownership of the Software or any intellectual property rights to the user.
+
+## 3. Restrictions
+
+Unless explicitly authorized in writing by the copyright holder, you may **not**:
+
+* Copy or redistribute the Software or substantial portions of its source code.
+* Sell, sublicense, rent, lease, or commercially distribute the Software.
+* Publish or upload the source code to public repositories or other publicly accessible platforms.
+* Create and distribute modified or derivative versions of the Software.
+* Remove or alter copyright, ownership, or license notices.
+* Claim ownership of the Software or any portion of its source code.
+* Use the Software as the basis for another product intended for distribution or sale.
+
+## 4. Private Repository
+
+The source code is intended to remain **closed source** unless the copyright holder explicitly decides otherwise.
+
+Access to a private repository, development environment, or distributed copy of the Software does not grant any additional rights beyond those expressly provided by this license.
+
+## 5. Contributions
+
+Unless otherwise agreed in writing, any contribution, modification, or material submitted to the project does not transfer ownership of the original Software or its intellectual property.
+
+The copyright holder may determine whether and how such contributions are incorporated into future versions.
+
+## 6. Updates and Versions
+
+The copyright holder may release new versions, updates, patches, improvements, or modifications to the Software at any time.
+
+Previous versions may be discontinued or superseded by newer versions.
+
+Version numbers may follow Semantic Versioning or another versioning scheme selected by the copyright holder.
+
+## 7. Third-Party Components
+
+The Software may interact with or depend upon third-party software, libraries, modules, or technologies.
+
+Such components remain subject to their respective licenses and terms. This license applies only to the Software and materials owned by the copyright holder.
+
+## 8. Disclaimer of Warranty
+
+The Software is provided **"AS IS"** and **"AS AVAILABLE"**, without warranties of any kind, express or implied, to the maximum extent permitted by applicable law.
+
+The copyright holder does not guarantee that the Software will be error-free, uninterrupted, secure, or suitable for every environment or purpose.
+
+## 9. Limitation of Liability
+
+To the maximum extent permitted by applicable law, the copyright holder shall not be liable for any direct, indirect, incidental, consequential, special, or other damages arising from or related to the use of, inability to use, or reliance upon the Software.
+
+## 10. Termination
+
+Any rights granted under this license automatically terminate if the recipient violates its terms.
+
+Upon termination, the recipient must cease using and distributing the Software and, where applicable, delete unauthorized copies in their possession or control.
+
+## 11. Governing Rights
+
+This license shall be interpreted and enforced in accordance with applicable copyright and intellectual-property laws.
+
+Nothing in this license is intended to waive any rights or remedies available to the copyright holder under applicable law.
+
+## 12. Contact
+
+For licensing, commercial use, redistribution requests, or other permissions, contact the copyright holder.
+
+**Copyright © 2026 Youssef S. Elhussainy. All Rights Reserved.**
+
+---
+
+**Unauthorized copying, redistribution, modification, publication, or commercial use is prohibited without prior written permission from the copyright holder.**
