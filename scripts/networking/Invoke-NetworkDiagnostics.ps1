@@ -62,7 +62,7 @@ try {
     # Action Execution & Data Collection
     # ---------------------------------------------------------
     #region Data Collection
-    $results = @()
+    $script:results = @()
 
     function Add-DiagnosticStep {
         param (
@@ -71,7 +71,7 @@ try {
             [string]$Status,
             [string]$Details
         )
-        $results += [PSCustomObject]@{
+        $script:results += [PSCustomObject]@{
             DiagnosticStep = $Step
             Target         = $TargetName
             Status         = $Status
@@ -204,13 +204,13 @@ try {
     # ---------------------------------------------------------
     Write-Host ""
     $passCount = 0; $failCount = 0; $warnCount = 0
-    foreach ($r in $results) {
+    foreach ($r in $script:results) {
         if ($r.Status -eq 'Pass') { $passCount++ }
         elseif ($r.Status -eq 'Fail') { $failCount++ }
         elseif ($r.Status -eq 'Warning') { $warnCount++ }
     }
 
-    Write-KeyValue -Key "Steps Run" -Value $results.Count -PadLength 16
+    Write-KeyValue -Key "Steps Run" -Value $script:results.Count -PadLength 16
     Write-KeyValue -Key "Passed" -Value $passCount -PadLength 16
     Write-KeyValue -Key "Failed" -Value $failCount -PadLength 16
     Write-KeyValue -Key "Warnings" -Value $warnCount -PadLength 16
@@ -224,7 +224,7 @@ try {
     }
 
     Export-ToolkitReport `
-        -InputObject $results `
+        -InputObject $script:results `
         -OutputPath $ExportPath `
         -Format JSON | Out-Null
         

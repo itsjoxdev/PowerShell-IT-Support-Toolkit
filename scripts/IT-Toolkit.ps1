@@ -28,7 +28,7 @@ function Show-Menu {
     if (-not $global:HasShownBranding) {
         $logoPath = Join-Path $ScriptsRoot "..\assets\branding\itsjoxdev-logo.txt"
         if (Test-Path -LiteralPath $logoPath) {
-            Get-Content -LiteralPath $logoPath | Write-Host -ForegroundColor Cyan
+            Get-Content -LiteralPath $logoPath -Encoding UTF8 | Write-Host -ForegroundColor Cyan
         }
         $global:HasShownBranding = $true
     }

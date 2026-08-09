@@ -76,9 +76,9 @@ try {
         Memory          = $null
         Storage         = $null
         Graphics        = $null
-        Network         = $null
-        Software        = $null
-        Services        = $null
+        Network         = [PSCustomObject]@{ Adapters = @() }
+        Software        = @()
+        Services        = @()
     }
 
     # ---------------------------------------------------------
@@ -254,109 +254,144 @@ try {
     }
 
     # Network
-    if ($IncludeNetwork) {
-        try {
-            $adapters = @(Get-CimInstance Win32_NetworkAdapterConfiguration -Filter "IPEnabled=True" -ErrorAction Stop)
-            $netList = @()
-            
-            $netAdapters = $null
-            try { $netAdapters = Get-NetAdapter -ErrorAction SilentlyContinue } catch {}
-
-            foreach ($adapter in $adapters) {
-                $ipArray = @()
-                if ($null -ne $adapter.IPAddress) {
-                    $ipArray = @($adapter.IPAddress)
-                }
-                
-                $ipv4 = @($ipArray | Where-Object { $_ -match '\.' }) -join ', '
-                $ipv6 = @($ipArray | Where-Object { $_ -match ':' }) -join ', '
-                
-                $linkSpeed = "Unknown"
-                if ($null -ne $netAdapters -and $null -ne $adapter.MACAddress) {
-                    $na = $netAdapters | Where-Object { ($null -ne $_.MacAddress) -and ($_.MacAddress -replace '-', ':' -eq $adapter.MACAddress) } | Select-Object -First 1
-                    if ($null -ne $na -and $null -ne $na.LinkSpeed) { $linkSpeed = $na.LinkSpeed }
-                }
-
-                $netList += [PSCustomObject]@{
-                    Description     = $adapter.Description
-                    MACAddress      = $adapter.MACAddress
-                    LinkSpeed       = $linkSpeed
-                    IPv4Address     = if ([string]::IsNullOrWhiteSpace($ipv4)) { "None" } else { $ipv4 }
-                    IPv6Address     = if ([string]::IsNullOrWhiteSpace($ipv6)) { "None" } else { $ipv6 }
-                    DefaultGateways = if ($null -ne $adapter.DefaultIPGateway) { $adapter.DefaultIPGateway -join ', ' } else { "None" }
-                    DNSServers      = if ($null -ne $adapter.DNSServerSearchOrder) { $adapter.DNSServerSearchOrder -join ', ' } else { "None" }
-                    DHCPEnabled     = $adapter.DHCPEnabled
-                }
-            }
-            $pcReport.Network = $netList
-            Write-Success "Collected Network Information."
-        } catch {
-            Write-WarningMessage "Failed to collect Network information: $($_.Exception.Message)"
+    try {
+        $netList = @()
+        
+        $netAdapters = @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Virtual -eq $false -or $_.Status -eq 'Up' })
+        if (-not $netAdapters) {
+            $netAdapters = @(Get-CimInstance Win32_NetworkAdapter -Filter "PhysicalAdapter=True" -ErrorAction Stop)
         }
-    }
 
-    # Software
-    if ($IncludeSoftware) {
-        try {
-            $softwareList = @()
-            $paths = @(
-                "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
-                "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*",
-                "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*"
-            )
+        foreach ($adapter in $netAdapters) {
+            $name = $adapter.Name
+            if ($null -ne $adapter.InterfaceAlias) { $name = $adapter.InterfaceAlias }
+            elseif ($null -ne $adapter.NetConnectionID) { $name = $adapter.NetConnectionID }
             
-            foreach ($path in $paths) {
-                $keys = Get-ItemProperty -Path $path -ErrorAction SilentlyContinue
-                if ($null -ne $keys) {
-                    foreach ($key in $keys) {
-                        if ($null -ne $key.PSObject.Properties['DisplayName']) {
-                            $name = $key.DisplayName
-                            if (-not [string]::IsNullOrWhiteSpace($name)) {
-                                $version = if ($null -ne $key.PSObject.Properties['DisplayVersion']) { $key.DisplayVersion } else { "Unknown" }
-                                $publisher = if ($null -ne $key.PSObject.Properties['Publisher']) { $key.Publisher } else { "Unknown" }
-                                $installDate = if ($null -ne $key.PSObject.Properties['InstallDate']) { $key.InstallDate } else { "Unknown" }
+            $desc = "Unknown"
+            if ($null -ne $adapter.InterfaceDescription) { $desc = $adapter.InterfaceDescription }
+            elseif ($null -ne $adapter.Description) { $desc = $adapter.Description }
+            
+            $status = "Unknown"
+            if ($null -ne $adapter.Status) { $status = $adapter.Status }
+            elseif ($null -ne $adapter.NetConnectionStatus) { 
+                if ($adapter.NetConnectionStatus -eq 2) { $status = "Up" } 
+                else { $status = "Down" } 
+            }
+            
+            $mac = $adapter.MacAddress
+            
+            $ipv4 = ""
+            $ipv6 = ""
+            $gw = ""
+            $dns = @()
 
-                                $softwareList += [PSCustomObject]@{
-                                    Name        = [string]$name
-                                    Version     = [string]$version
-                                    Publisher   = [string]$publisher
-                                    InstallDate = [string]$installDate
-                                }
-                            }
-                        }
+            if ($null -ne $adapter.InterfaceIndex) {
+                $ipConfig = Get-NetIPConfiguration -InterfaceIndex $adapter.InterfaceIndex -ErrorAction SilentlyContinue
+                if ($ipConfig) {
+                    if ($ipConfig.IPv4Address) {
+                        $ipv4Obj = @($ipConfig.IPv4Address.IPAddress | Where-Object { $_ -match '\.' }) | Select-Object -First 1
+                        if ($null -ne $ipv4Obj) { $ipv4 = [string]$ipv4Obj }
+                    }
+                    if ($ipConfig.IPv6Address) {
+                        $ipv6Obj = @($ipConfig.IPv6Address.IPAddress | Where-Object { $_ -match ':' }) | Select-Object -First 1
+                        if ($null -ne $ipv6Obj) { $ipv6 = [string]$ipv6Obj }
+                    }
+                    if ($ipConfig.IPv4DefaultGateway) {
+                        $gwObj = @($ipConfig.IPv4DefaultGateway.NextHop) | Select-Object -First 1
+                        if ($null -ne $gwObj) { $gw = [string]$gwObj }
+                    }
+                    if ($ipConfig.DNSServer) { 
+                        $dns = @($ipConfig.DNSServer.ServerAddresses) 
                     }
                 }
             }
             
-            if ($softwareList.Count -gt 0) {
-                $softwareList = @($softwareList | Sort-Object Name -Unique)
+            if ([string]::IsNullOrWhiteSpace($ipv4) -and $null -ne $mac) {
+                $wmiConfig = Get-CimInstance Win32_NetworkAdapterConfiguration -Filter "MACAddress='$mac' and IPEnabled=True" -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($wmiConfig) {
+                    if ($wmiConfig.IPAddress) {
+                        $ipv4Obj = @($wmiConfig.IPAddress | Where-Object { $_ -match '\.' }) | Select-Object -First 1
+                        if ($null -ne $ipv4Obj) { $ipv4 = [string]$ipv4Obj }
+                        $ipv6Obj = @($wmiConfig.IPAddress | Where-Object { $_ -match ':' }) | Select-Object -First 1
+                        if ($null -ne $ipv6Obj) { $ipv6 = [string]$ipv6Obj }
+                    }
+                    if ($wmiConfig.DefaultIPGateway) {
+                        $gwObj = @($wmiConfig.DefaultIPGateway) | Select-Object -First 1
+                        if ($null -ne $gwObj) { $gw = [string]$gwObj }
+                    }
+                    if ($wmiConfig.DNSServerSearchOrder) { 
+                        $dns = @($wmiConfig.DNSServerSearchOrder) 
+                    }
+                }
             }
-            $pcReport.Software = $softwareList
-            Write-Success "Collected $($pcReport.Software.Count) Installed Software items."
-        } catch {
-            Write-WarningMessage "Failed to collect Software information: $($_.Exception.Message)"
+
+            if ([string]::IsNullOrWhiteSpace($name)) { $name = "Unknown" }
+            if ([string]::IsNullOrWhiteSpace($desc)) { $desc = "Unknown" }
+            if ([string]::IsNullOrWhiteSpace($status)) { $status = "Unknown" }
+            if ([string]::IsNullOrWhiteSpace($mac)) { $mac = "Unknown" }
+            if ([string]::IsNullOrWhiteSpace($ipv4)) { $ipv4 = "" }
+            if ([string]::IsNullOrWhiteSpace($ipv6)) { $ipv6 = "" }
+            if ([string]::IsNullOrWhiteSpace($gw)) { $gw = "" }
+
+            $netList += [PSCustomObject]@{ Name = $name; Description = $desc; Status = $status; MacAddress = $mac; IPv4 = $ipv4; IPv6 = $ipv6; Gateway = $gw; DNSServers = $dns }
         }
+        
+        $pcReport.Network = [PSCustomObject]@{ Adapters = @($netList) }
+        Write-Success "Collected Network Information."
+    } catch {
+        Write-WarningMessage "Failed to collect Network information: $($_.Exception.Message)"
+        $pcReport.Network = [PSCustomObject]@{ Adapters = @() }
+    }
+
+    # Software
+    try {
+        $softwareList = @()
+        $paths = @(
+            "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
+            "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*",
+            "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*"
+        )
+        
+        foreach ($path in $paths) {
+            $keys = Get-ItemProperty -Path $path -ErrorAction SilentlyContinue
+            if ($null -ne $keys) {
+                foreach ($key in $keys) {
+                    if ($null -ne $key.PSObject.Properties['DisplayName']) {
+                        $name = $key.DisplayName
+                        if (-not [string]::IsNullOrWhiteSpace($name)) {
+                            $version = if ($null -ne $key.PSObject.Properties['DisplayVersion']) { $key.DisplayVersion } else { "Unknown" }
+                            $publisher = if ($null -ne $key.PSObject.Properties['Publisher']) { $key.Publisher } else { "Unknown" }
+                            $installDate = if ($null -ne $key.PSObject.Properties['InstallDate']) { $key.InstallDate } else { "Unknown" }
+
+                            $softwareList += [PSCustomObject]@{ Name = [string]$name; Version = [string]$version; Publisher = [string]$publisher; InstallDate = [string]$installDate }
+                        }
+                    }
+                }
+            }
+        }
+        
+        if ($softwareList.Count -gt 0) {
+            $softwareList = @($softwareList | Sort-Object Name -Unique)
+        }
+        $pcReport.Software = $softwareList
+        Write-Success "Collected $($pcReport.Software.Count) Installed Software items."
+    } catch {
+        Write-WarningMessage "Failed to collect Software information: $($_.Exception.Message)"
+        $pcReport.Software = @()
     }
 
     # Services
-    if ($IncludeServices) {
-        try {
-            $services = @(Get-CimInstance Win32_Service -ErrorAction Stop)
-            $svcList = @()
-            foreach ($svc in $services) {
-                $svcList += [PSCustomObject]@{
-                    Name        = $svc.Name
-                    DisplayName = $svc.DisplayName
-                    Status      = $svc.State
-                    StartMode   = $svc.StartMode
-                    StartName   = $svc.StartName
-                }
-            }
-            $pcReport.Services = $svcList
-            Write-Success "Collected $($pcReport.Services.Count) Services."
-        } catch {
-            Write-WarningMessage "Failed to collect Services information: $($_.Exception.Message)"
+    try {
+        $services = @(Get-CimInstance Win32_Service -ErrorAction Stop)
+        $svcList = @()
+        foreach ($svc in $services) {
+            $svcList += [PSCustomObject]@{ Name = $svc.Name; DisplayName = $svc.DisplayName; Status = $svc.State; StartType = $svc.StartMode }
         }
+        $pcReport.Services = $svcList
+        Write-Success "Collected $($pcReport.Services.Count) Services."
+    } catch {
+        Write-WarningMessage "Failed to collect Services information: $($_.Exception.Message)"
+        $pcReport.Services = @()
     }
 
     # ---------------------------------------------------------
@@ -377,10 +412,10 @@ try {
         LogicalVolumes = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.LogicalVolumes) { $pcReport.Storage.LogicalVolumes.Count } else { 0 }
     }
     
-    if ($IncludeSoftware -and $null -ne $pcReport.Software) {
+    if ($null -ne $pcReport.Software) {
         $summaryObj | Add-Member -MemberType NoteProperty -Name "InstalledSoftware" -Value $pcReport.Software.Count
     }
-    if ($IncludeServices -and $null -ne $pcReport.Services) {
+    if ($null -ne $pcReport.Services) {
         $summaryObj | Add-Member -MemberType NoteProperty -Name "Services" -Value $pcReport.Services.Count
     }
     
