@@ -29,7 +29,7 @@ function Write-ToolkitLog {
     The severity level of the log entry. Default is 'INFO'.
     
     .PARAMETER LogPath
-    The path to the log file. Defaults to '..\..\logs\toolkit.log' relative to this module.
+    The path to the log file. Defaults to '%LOCALAPPDATA%\PowerShell-IT-Support-Toolkit\logs\toolkit.log'.
     #>
     [CmdletBinding()]
     param(
@@ -42,10 +42,18 @@ function Write-ToolkitLog {
         [string]$Level = 'INFO',
 
         [Parameter()]
-        [string]$LogPath = (Join-Path $PSScriptRoot "..\..\output\logs\toolkit.log")
+        [string]$LogPath
     )
 
     try {
+        if ([string]::IsNullOrWhiteSpace($LogPath)) {
+            $CommonModule = Join-Path $PSScriptRoot "Common.psm1"
+            if (-not (Get-Command Get-ToolkitLogPath -ErrorAction SilentlyContinue)) {
+                Import-Module $CommonModule -Force
+            }
+            $LogPath = Get-ToolkitLogPath
+        }
+
         # Format the timestamp independently to avoid circular dependency on Common.psm1
         $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
         $logEntry = "[{0}] [{1,-7}] {2}" -f $timestamp, $Level, $Message

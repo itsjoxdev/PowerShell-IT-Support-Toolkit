@@ -21,22 +21,14 @@ $LoggerModule = Join-Path $ScriptsRoot "common\Logger.psm1"
 if (Test-Path -LiteralPath $CommonModule) { Import-Module $CommonModule -Force }
 if (Test-Path -LiteralPath $LoggerModule) { Import-Module $LoggerModule -Force }
 
-$global:HasShownBranding = $false
-
 function Show-Menu {
     Clear-Host
-    if (-not $global:HasShownBranding) {
-        $logoPath = Join-Path $ScriptsRoot "..\assets\branding\itsjoxdev-logo.txt"
-        if (Test-Path -LiteralPath $logoPath) {
-            Get-Content -LiteralPath $logoPath -Encoding UTF8 | Write-Host -ForegroundColor Cyan
-        }
-        $global:HasShownBranding = $true
+    
+    $logoPath = Join-Path $ScriptsRoot "..\assets\branding\itsjoxdev-logo.txt"
+    if (Test-Path -LiteralPath $logoPath) {
+        Get-Content -LiteralPath $logoPath -Encoding UTF8 | Write-Host -ForegroundColor Cyan
     }
 
-    Write-Host "==================================" -ForegroundColor Cyan
-    Write-Host "      IT Support Toolkit" -ForegroundColor Cyan
-    Write-Host "==================================" -ForegroundColor Cyan
-    Write-Host ""
     Write-Host "1. System Information"
     Write-Host "2. Running Processes"
     Write-Host "3. Running Services"

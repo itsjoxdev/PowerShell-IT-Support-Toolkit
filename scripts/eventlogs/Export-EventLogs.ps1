@@ -197,9 +197,7 @@ try {
     # Export Report
     # ---------------------------------------------------------
     if ([string]::IsNullOrWhiteSpace($ExportPath)) {
-        $outDir = Initialize-OutputDirectory -Path (Join-Path $PSScriptRoot "..\..\output\exports")
-        $ts = Get-ToolkitTimestamp -Format "yyyy-MM-dd-HHmmss"
-        $ExportPath = Join-Path $outDir "EventLogs-$LogName-$ts.json"
+        $ExportPath = Get-ToolkitExportPath -ExportName "EventLogs-$LogName" -Extension "json"
     }
 
     Export-ToolkitReport `

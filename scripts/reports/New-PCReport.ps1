@@ -458,10 +458,8 @@ try {
     # Export Report
     # ---------------------------------------------------------
     if ([string]::IsNullOrWhiteSpace($ExportPath)) {
-        $outDir = Initialize-OutputDirectory -Path (Join-Path $PSScriptRoot "..\..\output\reports")
-        $ts = Get-ToolkitTimestamp -Format "yyyy-MM-dd-HHmmss"
         $ext = if ($Format -eq 'CSV') { "csv" } else { "json" }
-        $ExportPath = Join-Path $outDir "PCReport-$ts.$ext"
+        $ExportPath = Get-ToolkitReportPath -ReportName "PCReport" -Extension $ext
     }
     
     Write-Section "Export Report"

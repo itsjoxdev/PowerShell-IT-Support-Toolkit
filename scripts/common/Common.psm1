@@ -263,7 +263,7 @@ function Initialize-OutputDirectory {
     [CmdletBinding()]
     param (
         [Parameter()]
-        [string]$Path = (Join-Path $PSScriptRoot "..\..\output")
+        [string]$Path = (Join-Path $env:LOCALAPPDATA "PowerShell-IT-Support-Toolkit")
     )
 
     $resolvedPath = Resolve-Path $Path -ErrorAction SilentlyContinue
@@ -288,12 +288,44 @@ function Get-ToolkitReportPath {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
-        [string]$ReportName
+        [string]$ReportName,
+        [Parameter()]
+        [string]$Extension = "json"
     )
     
-    $outDir = Initialize-OutputDirectory -Path (Join-Path $PSScriptRoot "..\..\output\reports")
+    $outDir = Initialize-OutputDirectory -Path (Join-Path $env:LOCALAPPDATA "PowerShell-IT-Support-Toolkit\reports")
     $ts = Get-ToolkitTimestamp -Format "yyyy-MM-dd-HHmmss"
-    return Join-Path $outDir "$ReportName-$ts.json"
+    return Join-Path $outDir "$ReportName-$ts.$Extension"
+}
+
+function Get-ToolkitExportPath {
+    <#
+    .SYNOPSIS
+    Gets a standard path for a generated export.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$ExportName,
+        [Parameter()]
+        [string]$Extension = "json"
+    )
+    
+    $outDir = Initialize-OutputDirectory -Path (Join-Path $env:LOCALAPPDATA "PowerShell-IT-Support-Toolkit\exports")
+    $ts = Get-ToolkitTimestamp -Format "yyyy-MM-dd-HHmmss"
+    return Join-Path $outDir "$ExportName-$ts.$Extension"
+}
+
+function Get-ToolkitLogPath {
+    <#
+    .SYNOPSIS
+    Gets the centralized path for the toolkit log file.
+    #>
+    [CmdletBinding()]
+    param()
+    
+    $outDir = Initialize-OutputDirectory -Path (Join-Path $env:LOCALAPPDATA "PowerShell-IT-Support-Toolkit\logs")
+    return Join-Path $outDir "toolkit.log"
 }
 
 function Export-ToolkitReport {
@@ -364,5 +396,7 @@ Export-ModuleMember -Function @(
     'Test-Administrator',
     'Initialize-OutputDirectory',
     'Get-ToolkitReportPath',
+    'Get-ToolkitExportPath',
+    'Get-ToolkitLogPath',
     'Export-ToolkitReport'
 )
