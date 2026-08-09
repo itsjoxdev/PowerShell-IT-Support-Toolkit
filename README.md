@@ -6,7 +6,7 @@
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B%20%7C%207.x-5391FE?logo=powershell&logoColor=white)
 ![Windows](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green.svg)
+![License](https://img.shields.io/badge/License-Proprietary-red.svg)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 ![Maintenance](https://img.shields.io/badge/Maintained-Yes-brightgreen)
 
@@ -75,9 +75,12 @@ PowerShell-IT-Support-Toolkit
 | assets | Images and project branding |
 | docs | Documentation for scripts and guides |
 | examples | Example outputs and demonstrations |
-| output | Generated reports and exported files |
+| logs | Local log files generated during script execution |
+| output | Local generated reports and exported files |
 | screenshots | Screenshots used in the documentation |
 | scripts | PowerShell scripts organized by category |
+
+*Note: The `output` and `logs` directories contain local generated files and are not intended to be committed to the repository.*
 
 ---
 
@@ -185,15 +188,15 @@ The primary objectives of this project are:
 
 # 🚧 Project Status
 
-This repository is currently under active development.
+**Version:** v1.0.0
 
-New scripts, documentation, screenshots, and improvements will be added progressively.
+This repository is currently under **Active Development**. New scripts, improvements, and releases will be added progressively.
 
 ---
 
 # 📄 License
 
-This project is licensed under the MIT License.
+This project is **proprietary and closed-source**. All rights are reserved by the copyright holder.
 
 ---
 
