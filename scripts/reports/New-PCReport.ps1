@@ -76,9 +76,9 @@ try {
         Memory          = $null
         Storage         = $null
         Graphics        = $null
-        Network         = [PSCustomObject]@{ Adapters = @() }
-        Software        = @()
-        Services        = @()
+        Network         = $null
+        Software        = $null
+        Services        = $null
     }
 
     # ---------------------------------------------------------
@@ -105,7 +105,8 @@ try {
             LoggedOnUser = if ($null -ne $cs.UserName) { $cs.UserName } else { "None" }
         }
         Write-Success "Collected Computer Information."
-    } catch {
+    }
+    catch {
         Write-WarningMessage "Failed to collect Computer information: $($_.Exception.Message)"
     }
 
@@ -119,7 +120,8 @@ try {
             SerialNumber = $bios.SerialNumber
         }
         Write-Success "Collected BIOS Information."
-    } catch {
+    }
+    catch {
         Write-WarningMessage "Failed to collect BIOS information: $($_.Exception.Message)"
     }
 
@@ -130,17 +132,18 @@ try {
         $uptime = if ($null -ne $lastBoot) { (Get-Date) - $lastBoot } else { $null }
         
         $pcReport.OperatingSystem = [PSCustomObject]@{
-            ProductName      = $os.Caption
-            Version          = $os.Version
-            BuildNumber      = $os.BuildNumber
-            Architecture     = $os.OSArchitecture
-            InstallDate      = if ($null -ne $os.InstallDate) { $os.InstallDate.ToString('yyyy-MM-dd HH:mm:ss') } else { "Unknown" }
-            LastBootTime     = if ($null -ne $lastBoot) { $lastBoot.ToString('yyyy-MM-dd HH:mm:ss') } else { "Unknown" }
-            UptimeDays       = if ($null -ne $uptime) { [math]::Round($uptime.TotalDays, 2) } else { "Unknown" }
-            SystemDirectory  = $os.SystemDirectory
+            ProductName     = $os.Caption
+            Version         = $os.Version
+            BuildNumber     = $os.BuildNumber
+            Architecture    = $os.OSArchitecture
+            InstallDate     = if ($null -ne $os.InstallDate) { $os.InstallDate.ToString('yyyy-MM-dd HH:mm:ss') } else { "Unknown" }
+            LastBootTime    = if ($null -ne $lastBoot) { $lastBoot.ToString('yyyy-MM-dd HH:mm:ss') } else { "Unknown" }
+            UptimeDays      = if ($null -ne $uptime) { [math]::Round($uptime.TotalDays, 2) } else { "Unknown" }
+            SystemDirectory = $os.SystemDirectory
         }
         Write-Success "Collected Operating System Information."
-    } catch {
+    }
+    catch {
         Write-WarningMessage "Failed to collect Operating System information: $($_.Exception.Message)"
     }
 
@@ -165,7 +168,8 @@ try {
         }
         $pcReport.CPU = $cpuList
         Write-Success "Collected CPU Information."
-    } catch {
+    }
+    catch {
         Write-WarningMessage "Failed to collect CPU information: $($_.Exception.Message)"
     }
 
@@ -191,7 +195,8 @@ try {
             Modules         = $memList
         }
         Write-Success "Collected Memory Information."
-    } catch {
+    }
+    catch {
         Write-WarningMessage "Failed to collect Memory information: $($_.Exception.Message)"
     }
 
@@ -231,7 +236,8 @@ try {
             LogicalVolumes = $volList
         }
         Write-Success "Collected Storage Information."
-    } catch {
+    }
+    catch {
         Write-WarningMessage "Failed to collect Storage information: $($_.Exception.Message)"
     }
 
@@ -241,19 +247,21 @@ try {
         $gpuList = @()
         foreach ($gpu in $gpus) {
             $gpuList += [PSCustomObject]@{
-                Name         = $gpu.Name
-                DriverVersion= $gpu.DriverVersion
-                VideoMemoryMB= if ($null -ne $gpu.AdapterRAM) { [math]::Round($gpu.AdapterRAM / 1MB, 2) } else { "Unknown" }
-                Status       = $gpu.Status
+                Name          = $gpu.Name
+                DriverVersion = $gpu.DriverVersion
+                VideoMemoryMB = if ($null -ne $gpu.AdapterRAM) { [math]::Round($gpu.AdapterRAM / 1MB, 2) } else { "Unknown" }
+                Status        = $gpu.Status
             }
         }
         $pcReport.Graphics = $gpuList
         Write-Success "Collected Graphics Information."
-    } catch {
+    }
+    catch {
         Write-WarningMessage "Failed to collect Graphics information: $($_.Exception.Message)"
     }
 
     # Network
+    if ($IncludeNetwork) {
     try {
         $netList = @()
         
@@ -333,14 +341,27 @@ try {
             if ([string]::IsNullOrWhiteSpace($ipv6)) { $ipv6 = "" }
             if ([string]::IsNullOrWhiteSpace($gw)) { $gw = "" }
 
-            $netList += [PSCustomObject]@{ Name = $name; Description = $desc; Status = $status; MacAddress = $mac; IPv4 = $ipv4; IPv6 = $ipv6; Gateway = $gw; DNSServers = $dns }
+            $netList += [PSCustomObject]@{
+                Name        = $name;
+                Description = $desc;
+                Status      = $status;
+                MacAddress  = $mac;
+                IPv4        = $ipv4;
+                IPv6        = $ipv6;
+                Gateway     = $gw;
+                DNSServers  = $dns;
+            }
         }
         
-        $pcReport.Network = [PSCustomObject]@{ Adapters = @($netList) }
-        Write-Success "Collected Network Information."
-    } catch {
-        Write-WarningMessage "Failed to collect Network information: $($_.Exception.Message)"
-        $pcReport.Network = [PSCustomObject]@{ Adapters = @() }
+        $pcReport.Network = [PSCustomObject]@{
+            Adapters = @($netList)
+        }
+    }
+    catch {
+        $pcReport.Network = [PSCustomObject]@{
+            Adapters = @()
+        }
+    }
     }
 
     # Software
@@ -363,7 +384,12 @@ try {
                             $publisher = if ($null -ne $key.PSObject.Properties['Publisher']) { $key.Publisher } else { "Unknown" }
                             $installDate = if ($null -ne $key.PSObject.Properties['InstallDate']) { $key.InstallDate } else { "Unknown" }
 
-                            $softwareList += [PSCustomObject]@{ Name = [string]$name; Version = [string]$version; Publisher = [string]$publisher; InstallDate = [string]$installDate }
+                            $softwareList += [PSCustomObject]@{
+                                Name        = $name;
+                                Version     = $version;
+                                Publisher   = $publisher;
+                                InstallDate = $installDate;
+                            }
                         }
                     }
                 }
@@ -375,7 +401,8 @@ try {
         }
         $pcReport.Software = $softwareList
         Write-Success "Collected $($pcReport.Software.Count) Installed Software items."
-    } catch {
+    }
+    catch {
         Write-WarningMessage "Failed to collect Software information: $($_.Exception.Message)"
         $pcReport.Software = @()
     }
@@ -385,11 +412,17 @@ try {
         $services = @(Get-CimInstance Win32_Service -ErrorAction Stop)
         $svcList = @()
         foreach ($svc in $services) {
-            $svcList += [PSCustomObject]@{ Name = $svc.Name; DisplayName = $svc.DisplayName; Status = $svc.State; StartType = $svc.StartMode }
+            $svcList += [PSCustomObject]@{
+                Name        = $svc.Name;
+                DisplayName = $svc.DisplayName;
+                Status      = $svc.State;
+                StartType   = $svc.StartMode;
+            }
         }
         $pcReport.Services = $svcList
         Write-Success "Collected $($pcReport.Services.Count) Services."
-    } catch {
+    }
+    catch {
         Write-WarningMessage "Failed to collect Services information: $($_.Exception.Message)"
         $pcReport.Services = @()
     }
@@ -400,22 +433,22 @@ try {
     Write-Section "PC Report Summary"
     
     $summaryObj = [PSCustomObject]@{
-        ComputerName   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.ComputerName } else { "Unknown" }
-        Manufacturer   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Manufacturer } else { "Unknown" }
-        Model          = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Model } else { "Unknown" }
-        OSVersion      = if ($null -ne $pcReport.OperatingSystem) { "$($pcReport.OperatingSystem.ProductName) ($($pcReport.OperatingSystem.Version))" } else { "Unknown" }
-        UptimeDays     = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.UptimeDays } else { "Unknown" }
-        PhysicalRAM_GB = if ($null -ne $pcReport.Memory) { $pcReport.Memory.TotalPhysicalGB } else { "Unknown" }
-        CPUModel       = if ($null -ne $pcReport.CPU -and $pcReport.CPU.Count -gt 0) { $pcReport.CPU[0].Name } else { "Unknown" }
-        GPUs           = if ($null -ne $pcReport.Graphics) { $pcReport.Graphics.Count } else { 0 }
-        PhysicalDisks  = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.PhysicalDisks) { $pcReport.Storage.PhysicalDisks.Count } else { 0 }
-        LogicalVolumes = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.LogicalVolumes) { $pcReport.Storage.LogicalVolumes.Count } else { 0 }
+        ComputerName   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.ComputerName } else { "Unknown" };
+        Manufacturer   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Manufacturer } else { "Unknown" };
+        Model          = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Model } else { "Unknown" };
+        OSVersion      = if ($null -ne $pcReport.OperatingSystem) { "$($pcReport.OperatingSystem.ProductName) ($($pcReport.OperatingSystem.Version))" } else { "Unknown" };
+        UptimeDays     = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.UptimeDays } else { "Unknown" };
+        PhysicalRAM_GB = if ($null -ne $pcReport.Memory) { $pcReport.Memory.TotalPhysicalGB } else { "Unknown" };
+        CPUModel       = if ($null -ne $pcReport.CPU -and $pcReport.CPU.Count -gt 0) { $pcReport.CPU[0].Name } else { "Unknown" };
+        GPUs           = if ($null -ne $pcReport.Graphics) { $pcReport.Graphics.Count } else { 0 };
+        PhysicalDisks  = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.PhysicalDisks) { $pcReport.Storage.PhysicalDisks.Count } else { 0 };
+        LogicalVolumes = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.LogicalVolumes) { $pcReport.Storage.LogicalVolumes.Count } else { 0 };
     }
     
-    if ($null -ne $pcReport.Software) {
+    if ($IncludeSoftware -and $null -ne $pcReport.Software) {
         $summaryObj | Add-Member -MemberType NoteProperty -Name "InstalledSoftware" -Value $pcReport.Software.Count
     }
-    if ($null -ne $pcReport.Services) {
+    if ($IncludeServices -and $null -ne $pcReport.Services) {
         $summaryObj | Add-Member -MemberType NoteProperty -Name "Services" -Value $pcReport.Services.Count
     }
     
@@ -435,27 +468,28 @@ try {
     
     if ($Format -eq 'JSON' -and $ExportPath -notmatch '\.json$') {
         Write-WarningMessage "ExportFormat is JSON but ExportPath does not end in .json"
-    } elseif ($Format -eq 'CSV' -and $ExportPath -notmatch '\.csv$') {
+    }
+    elseif ($Format -eq 'CSV' -and $ExportPath -notmatch '\.csv$') {
         Write-WarningMessage "ExportFormat is CSV but ExportPath does not end in .csv"
     }
 
     $exportObject = $pcReport
     if ($Format -eq 'CSV') {
         $exportObject = [PSCustomObject]@{
-            CollectedAt    = if ($null -ne $pcReport.Metadata) { $pcReport.Metadata.CollectedAt } else { $null }
-            CollectedBy    = if ($null -ne $pcReport.Metadata) { $pcReport.Metadata.CollectedBy } else { $null }
-            ComputerName   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.ComputerName } else { $null }
-            Manufacturer   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Manufacturer } else { $null }
-            Model          = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Model } else { $null }
-            SystemType     = if ($null -ne $pcReport.Computer) { $pcReport.Computer.SystemType } else { $null }
-            LoggedOnUser   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.LoggedOnUser } else { $null }
-            OSName         = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.ProductName } else { $null }
-            OSVersion      = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.Version } else { $null }
-            UptimeDays     = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.UptimeDays } else { $null }
-            CPUModel       = if ($null -ne $pcReport.CPU -and $pcReport.CPU.Count -gt 0) { $pcReport.CPU[0].Name } else { $null }
-            TotalRAM_GB    = if ($null -ne $pcReport.Memory) { $pcReport.Memory.TotalPhysicalGB } else { $null }
-            TotalDisks     = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.PhysicalDisks) { $pcReport.Storage.PhysicalDisks.Count } else { 0 }
-            TotalVolumes   = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.LogicalVolumes) { $pcReport.Storage.LogicalVolumes.Count } else { 0 }
+            CollectedAt  = if ($null -ne $pcReport.Metadata) { $pcReport.Metadata.CollectedAt } else { $null };
+            CollectedBy  = if ($null -ne $pcReport.Metadata) { $pcReport.Metadata.CollectedBy } else { $null };
+            ComputerName = if ($null -ne $pcReport.Computer) { $pcReport.Computer.ComputerName } else { $null };
+            Manufacturer = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Manufacturer } else { $null };
+            Model        = if ($null -ne $pcReport.Computer) { $pcReport.Computer.Model } else { $null };
+            SystemType   = if ($null -ne $pcReport.Computer) { $pcReport.Computer.SystemType } else { $null };
+            LoggedOnUser = if ($null -ne $pcReport.Computer) { $pcReport.Computer.LoggedOnUser } else { $null };
+            OSName       = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.ProductName } else { $null };
+            OSVersion    = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.Version } else { $null };
+            UptimeDays   = if ($null -ne $pcReport.OperatingSystem) { $pcReport.OperatingSystem.UptimeDays } else { $null };
+            CPUModel     = if ($null -ne $pcReport.CPU -and $pcReport.CPU.Count -gt 0) { $pcReport.CPU[0].Name } else { $null };
+            TotalRAM_GB  = if ($null -ne $pcReport.Memory) { $pcReport.Memory.TotalPhysicalGB } else { $null };
+            TotalDisks   = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.PhysicalDisks) { $pcReport.Storage.PhysicalDisks.Count } else { 0 };
+            TotalVolumes = if ($null -ne $pcReport.Storage -and $null -ne $pcReport.Storage.LogicalVolumes) { $pcReport.Storage.LogicalVolumes.Count } else { 0 };
         }
     }
     
@@ -468,3 +502,4 @@ catch {
     Write-ErrorMessage ("[{0}] {1}" -f $_.Exception.GetType().Name, $_.Exception.Message)
     exit 1
 }
+
